@@ -89,6 +89,194 @@
       stack: ['LangGraph', 'Azure OpenAI', 'FastAPI', 'Angular', 'Power BI Embedded', 'Power BI JS API', 'DAX', 'Entra ID', 'MSAL']
     },
     {
+      id: 'incidentpilot', cat: 'personal', repo: 'https://github.com/ibrahim2404/IncidentPilot',
+      type: { en: 'Personal project · Agentic AI · SRE', fr: 'Projet personnel · IA agentique · SRE' },
+      title: { en: 'IncidentPilot', fr: 'IncidentPilot' },
+      meta: { en: 'Personal project · AI agent for production incidents on Kubernetes', fr: 'Projet personnel · Agent IA pour les incidents de production sur Kubernetes' },
+      brief: {
+        en: 'An AI agent that responds to production alerts: it investigates metrics, cluster state and logs through custom MCP servers, finds the root cause and proposes a fix that a human approves before anything runs.',
+        fr: 'Un agent IA qui répond aux alertes de production : il analyse métriques, état du cluster et logs via des serveurs MCP sur mesure, trouve la cause racine et propose un correctif qu\'un humain valide avant toute exécution.'
+      },
+      overview: {
+        en: [
+          'When an alert fires in production, the service that alerts is often not the one that is broken. IncidentPilot receives only the alert, then investigates like an on-call engineer: it queries Prometheus metrics, Kubernetes state and pod logs through custom MCP servers, and returns a structured diagnosis with its evidence and confidence.',
+          'It then proposes one remediation from a fixed list. Nothing changes until a human reads the diagnosis, the evidence and the exact diff, and types "yes". If the alert does not clear after the fix, the change is rolled back automatically.'
+        ],
+        fr: [
+          'Quand une alerte se déclenche en production, le service qui alerte n\'est souvent pas celui qui est en panne. IncidentPilot ne reçoit que l\'alerte, puis enquête comme un ingénieur d\'astreinte : il interroge les métriques Prometheus, l\'état Kubernetes et les logs des pods via des serveurs MCP sur mesure, et rend un diagnostic structuré avec ses preuves et son niveau de confiance.',
+          'Il propose ensuite une seule remédiation, choisie dans une liste fermée. Rien ne change tant qu\'un humain n\'a pas lu le diagnostic, les preuves et le diff exact, et tapé « yes ». Si l\'alerte ne disparaît pas après le correctif, le changement est annulé automatiquement.'
+        ]
+      },
+      challenge: {
+        en: 'Let an LLM act on a live cluster without ever trusting it blindly: symptom-only alerts, misleading signals, even prompt injections hidden in logs — and every claim of accuracy has to be measured, not assumed.',
+        fr: 'Laisser un LLM agir sur un cluster réel sans jamais lui faire confiance aveuglément : alertes qui ne décrivent que des symptômes, signaux trompeurs, voire injections de prompt cachées dans les logs — et chaque affirmation de précision doit être mesurée, pas supposée.'
+      },
+      approach: {
+        en: 'The model decides what to do, the code decides where and how: read-only access for investigation, an allowlist of actions, server-side dry runs, human approval, a narrowly scoped identity for writes, verification and rollback — all evaluated on reproducible failure scenarios.',
+        fr: 'Le modèle décide quoi faire, le code décide où et comment : accès en lecture seule pour l\'enquête, liste fermée d\'actions, dry run côté serveur, validation humaine, identité aux droits minimaux pour les écritures, vérification et rollback — le tout évalué sur des scénarios de panne reproductibles.'
+      },
+      features: {
+        en: [
+          '3 custom MCP servers (Prometheus metrics, Kubernetes state, pod logs), reusable as connectors, each with a live backend and a replay backend.',
+          'Structured diagnosis (component, fault, evidence, confidence) against a fixed fault taxonomy, scored by exact match; an LLM judge grades only the explanation.',
+          'Failure scenarios with ground truth on a demo microservice app: memory leak, crash loop, bad config, network policy, CPU cascade, misleading recent change and a prompt injection hidden in logs.',
+          'Safe remediation: kill switch, allowlisted actions, server-side dry run, human approval, scoped ServiceAccount, alert verification, automatic rollback and an audit log of every decision.',
+          'About 80 unit and end-to-end tests in GitHub Actions: deterministic replay on every pull request, live fault injection on a kind cluster weekly; architecture and technical decisions documented in the repository.',
+          'Tracing with Langfuse; runs on free-tier LLMs (Gemini, Groq gpt-oss-120b); infrastructure on k3d locally and an Azure VM provisioned with Terraform.'
+        ],
+        fr: [
+          '3 serveurs MCP sur mesure (métriques Prometheus, état Kubernetes, logs des pods), réutilisables comme connecteurs, chacun avec un backend live et un backend de rejeu.',
+          'Diagnostic structuré (composant, panne, preuves, confiance) selon une taxonomie fermée, noté en correspondance exacte ; un LLM juge n\'évalue que l\'explication.',
+          'Scénarios de panne avec vérité terrain sur une application microservices de démo : fuite mémoire, crash loop, mauvaise config, network policy, cascade CPU, changement récent trompeur et injection de prompt cachée dans les logs.',
+          'Remédiation sécurisée : kill switch, actions en liste fermée, dry run côté serveur, validation humaine, ServiceAccount aux droits minimaux, vérification de l\'alerte, rollback automatique et journal d\'audit de chaque décision.',
+          'Environ 80 tests unitaires et de bout en bout dans GitHub Actions : rejeu déterministe à chaque pull request, injection de pannes réelles sur un cluster kind chaque semaine ; architecture et décisions techniques documentées dans le dépôt.',
+          'Traçage avec Langfuse ; fonctionne avec des LLM en offre gratuite (Gemini, Groq gpt-oss-120b) ; infrastructure sur k3d en local et sur une VM Azure provisionnée avec Terraform.'
+        ]
+      },
+      arch: {
+        nodes: [
+          { t: 'Prometheus', s: { en: 'Symptom alert fires', fr: 'Alerte de symptôme' } },
+          { t: { en: 'AI agent', fr: 'Agent IA' }, s: { en: 'Investigates via MCP servers', fr: 'Enquête via serveurs MCP' }, hl: true },
+          { t: { en: 'Diagnosis', fr: 'Diagnostic' }, s: { en: 'Root cause + evidence', fr: 'Cause racine + preuves' } },
+          { t: { en: 'Human approval', fr: 'Validation humaine' }, s: { en: 'After a server-side dry run', fr: 'Après un dry run serveur' } },
+          { t: 'Kubernetes', s: { en: 'Apply · verify · rollback', fr: 'Appliquer · vérifier · rollback' } }
+        ],
+        note: {
+          en: 'MCP servers: metrics · cluster state · logs — read-only identity for investigation, separate scoped identity for writes',
+          fr: 'Serveurs MCP : métriques · état du cluster · logs — identité en lecture seule pour l\'enquête, identité distincte et restreinte pour les écritures'
+        }
+      },
+      stats: [
+        { v: 88, suf: '%', l: { en: 'Correct root cause on 17 injected failures (15/17)', fr: 'Cause racine correcte sur 17 pannes injectées (15/17)' } },
+        { v: 171, suf: ' s', l: { en: 'Median time to resolve an incident end to end', fr: 'Temps médian de résolution d\'un incident de bout en bout' } },
+        { v: 0, l: { en: 'Harmful changes to the cluster', fr: 'Modification nuisible sur le cluster' } }
+      ],
+      resultsNote: { en: 'Measured in real conditions on a live cluster: 15 incidents resolved end to end.', fr: 'Mesuré en conditions réelles sur un cluster live : 15 incidents résolus de bout en bout.' },
+      stack: ['Python', 'MCP', 'Kubernetes', 'Prometheus', 'Langfuse', 'Terraform', 'Azure', 'GitHub Actions', 'Gemini', 'Groq']
+    },
+    {
+      id: 'elitesoft', cat: 'pro',
+      type: { en: 'Freelance · Desktop software', fr: 'Freelance · Logiciel desktop' },
+      title: { en: 'Travel Agency Management Software', fr: 'Logiciel de gestion d\'agence de voyage' },
+      meta: { en: 'Elite Travel Partners · Freelance developer · Oct – Dec 2026', fr: 'Elite Travel Partners · Développeur freelance · Oct. – Déc. 2026' },
+      brief: {
+        en: 'Windows software for an IATA-accredited travel agency: drop an Amadeus PDF ticket and it extracts the data, produces invoices, sales reports and statements for the accountant, with an encrypted database and cloud sync between two PCs.',
+        fr: 'Logiciel Windows pour une agence de voyage accréditée IATA : on dépose un billet PDF Amadeus et il extrait les données, produit factures, rapports et états de vente pour le comptable, avec une base chiffrée et une synchronisation cloud entre deux PC.'
+      },
+      overview: {
+        en: [
+          'Elite Travel Partners, an IATA-accredited travel agency in Tunis, handled invoicing and sales reporting by hand from the PDF tickets issued in Amadeus. I designed and delivered, on my own, a Windows application that turns each ticket into structured data and produces every document the agency and its accountant need.',
+          'Dropping a PDF ticket triggers everything: ticket number, passenger, airline, route and fares are extracted; invoices for companies and individuals are generated with VAT and stamp duty computed to the millime; sales reports and sales statements export to Excel or PDF.'
+        ],
+        fr: [
+          'Elite Travel Partners, agence de voyage accréditée IATA à Tunis, gérait à la main la facturation et le suivi des ventes à partir des billets PDF émis dans Amadeus. J\'ai conçu et livré seul une application Windows qui transforme chaque billet en données structurées et produit tous les documents dont l\'agence et son comptable ont besoin.',
+          'Déposer un billet PDF déclenche tout : numéro de billet, passager, compagnie, trajet et tarifs sont extraits ; les factures pour entreprises et particuliers sont générées avec TVA et droit de timbre calculés au millime ; rapports et états de vente s\'exportent en Excel ou PDF.'
+        ]
+      },
+      challenge: {
+        en: 'Client and payment data had to stay protected on office PCs, the agency needed two computers working on the same data, and staff had to use the software without formal training.',
+        fr: 'Les données clients et de paiement devaient rester protégées sur les PC du bureau, l\'agence avait besoin de deux ordinateurs sur les mêmes données, et le personnel devait utiliser le logiciel sans formation.'
+      },
+      approach: {
+        en: 'A fully encrypted local database with automatic lock, cloud backup and sync through Cloudflare, signed automatic updates, and built-in guidance — interactive guides, a training mode and an offline assistant.',
+        fr: 'Une base locale entièrement chiffrée avec verrouillage automatique, sauvegarde et synchronisation cloud via Cloudflare, mises à jour automatiques signées, et un accompagnement intégré — guides interactifs, mode formation et assistant hors ligne.'
+      },
+      features: {
+        en: [
+          'PDF ticket extraction: ticket number, passenger, airline, route and fares, from a single drag and drop.',
+          'Invoices for companies and individuals: VAT and stamp duty to the millime, editable preview, PDF with or without signature, versions.',
+          'Sales report and sales statement exported to Excel and PDF for the accountant.',
+          'Installment tracking (balance due, receipts, account statements), cancellations and refunds through credit notes, passenger and company records.',
+          'Statistics dashboard: sales, airlines, destinations, clients and year-over-year comparison.',
+          'Security: database encrypted with AES-256-GCM, key protected by password via scrypt plus a recovery key, automatic lock.',
+          'Cloud backup and sync between two PCs through Cloudflare Workers and R2: one PC edits at a time, versions, restore on a new PC.',
+          'Signed automatic updates (Ed25519, SHA-512 check), separate test environment, an installer staff can run alone; step-by-step guides, training mode and an offline Q&A assistant (no LLM, about 56 questions).'
+        ],
+        fr: [
+          'Extraction des billets PDF : numéro de billet, passager, compagnie, trajet et tarifs, en un seul glisser-déposer.',
+          'Factures pour entreprises et particuliers : TVA et droit de timbre au millime, aperçu modifiable, PDF avec ou sans signature, versions.',
+          'Rapport de vente et état de vente exportés en Excel et PDF pour le comptable.',
+          'Suivi des paiements échelonnés (reste à payer, reçus, relevés de compte), annulations et remboursements par avoirs, fiches passagers et entreprises.',
+          'Tableau de bord statistique : ventes, compagnies, destinations, clients et comparaison d\'une année sur l\'autre.',
+          'Sécurité : base chiffrée en AES-256-GCM, clé protégée par mot de passe via scrypt et une clé de récupération, verrouillage automatique.',
+          'Sauvegarde et synchronisation cloud entre deux PC via Cloudflare Workers et R2 : un seul PC modifie à la fois, versions, restauration sur un nouveau PC.',
+          'Mises à jour automatiques signées (Ed25519, vérification SHA-512), environnement de test séparé, installateur qu\'un agent lance seul ; guides pas à pas, mode formation et assistant questions-réponses hors ligne (sans LLM, environ 56 questions).'
+        ]
+      },
+      arch: {
+        nodes: [
+          { t: { en: 'Amadeus PDF ticket', fr: 'Billet PDF Amadeus' }, s: { en: 'Drag and drop', fr: 'Glisser-déposer' } },
+          { t: { en: 'Extraction', fr: 'Extraction' }, s: { en: 'Passenger · route · fares', fr: 'Passager · trajet · tarifs' }, hl: true },
+          { t: { en: 'Encrypted database', fr: 'Base chiffrée' }, s: { en: 'AES-256-GCM · scrypt', fr: 'AES-256-GCM · scrypt' } },
+          { t: { en: 'Documents', fr: 'Documents' }, s: { en: 'Invoices · reports · statements', fr: 'Factures · rapports · états' } },
+          { t: 'Cloudflare', s: { en: 'Workers + R2 backup & sync', fr: 'Sauvegarde & sync Workers + R2' } }
+        ],
+        note: { en: 'Signed updates (Ed25519) · one PC edits at a time · restore on a new PC', fr: 'Mises à jour signées (Ed25519) · un seul PC modifie à la fois · restauration sur un nouveau PC' }
+      },
+      stack: ['Windows desktop', 'Node.js', 'PDF extraction', 'AES-256-GCM', 'Ed25519', 'Cloudflare Workers', 'R2', 'Excel/PDF export']
+    },
+    {
+      id: 'elitesite', cat: 'pro', demoUrl: 'https://elitetravel-partners.com', demoLabel: { en: 'Visit the website', fr: 'Voir le site' },
+      type: { en: 'Freelance · Website & email', fr: 'Freelance · Site web & e-mail' },
+      title: { en: 'Travel Agency Website', fr: 'Site web d\'agence de voyage' },
+      meta: { en: 'Elite Travel Partners · Freelance developer · Aug – Sep 2026', fr: 'Elite Travel Partners · Développeur freelance · Août – Sept. 2026' },
+      brief: {
+        en: 'A custom trilingual website for an IATA-accredited travel agency, with a booking request form, professional email with full authentication, and a private tool that builds the monthly invoice report from Amadeus tickets.',
+        fr: 'Un site sur mesure trilingue pour une agence de voyage accréditée IATA, avec formulaire de demande de réservation, e-mail professionnel entièrement authentifié et un outil privé qui produit le rapport mensuel des factures à partir des billets Amadeus.'
+      },
+      overview: {
+        en: [
+          'Elite Travel Partners needed an online presence and a professional email setup. I delivered both independently: domain, DNS, email and a custom-built website without a CMS, in French, English and German, with light and dark themes.',
+          'The site presents the agency, its destinations and its 15 partner airlines. Booking requests from the form go straight to the team, who handles each one in Amadeus.'
+        ],
+        fr: [
+          'Elite Travel Partners avait besoin d\'une présence en ligne et d\'une messagerie professionnelle. J\'ai livré les deux en autonomie : domaine, DNS, e-mail et un site sur mesure sans CMS, en français, anglais et allemand, avec thèmes clair et sombre.',
+          'Le site présente l\'agence, ses destinations et ses 15 compagnies partenaires. Les demandes de réservation du formulaire arrivent directement à l\'équipe, qui traite chacune dans Amadeus.'
+        ]
+      },
+      challenge: {
+        en: 'Give a small agency a credible, fast site and email that lands in inboxes, not spam — and remove a monthly manual chore for the manager.',
+        fr: 'Donner à une petite agence un site crédible et rapide, et des e-mails qui arrivent en boîte de réception, pas en spam — tout en supprimant une tâche manuelle mensuelle du gérant.'
+      },
+      approach: {
+        en: 'Domain secured on Cloudflare, Zoho Mail with validated SPF, DKIM and DMARC, a hand-built static site, and a hidden manager-only tool for the invoice report.',
+        fr: 'Domaine sécurisé sur Cloudflare, Zoho Mail avec SPF, DKIM et DMARC validés, un site statique fait main, et un outil caché réservé au gérant pour le rapport des factures.'
+      },
+      features: {
+        en: [
+          'Custom-built website without a CMS, trilingual (FR, EN, DE), light and dark themes.',
+          'Agency presentation, destinations and the 15 partner airlines.',
+          'Booking request form delivered to the team, who handles each request in Amadeus.',
+          'Domain registered and secured on Cloudflare.',
+          'Professional Zoho Mail with validated SPF, DKIM and DMARC, and dedicated mailboxes (contact, reservations).',
+          'Manager-only tool (password + email verification, not indexed) that generates the monthly invoice report in Excel from Amadeus PDF tickets, with invoice numbering continuous from month to month.'
+        ],
+        fr: [
+          'Site sur mesure sans CMS, trilingue (FR, EN, DE), thèmes clair et sombre.',
+          'Présentation de l\'agence, des destinations et des 15 compagnies partenaires.',
+          'Formulaire de demande de réservation transmis à l\'équipe, qui traite chaque demande dans Amadeus.',
+          'Domaine enregistré et sécurisé sur Cloudflare.',
+          'Zoho Mail professionnel avec SPF, DKIM et DMARC validés, et boîtes dédiées (contact, réservations).',
+          'Outil réservé au gérant (mot de passe + vérification par e-mail, non indexé) qui génère le rapport mensuel des factures en Excel à partir des billets PDF Amadeus, avec une numérotation continue d\'un mois à l\'autre.'
+        ]
+      },
+      arch: {
+        nodes: [
+          { t: { en: 'Visitor', fr: 'Visiteur' }, s: { en: 'FR · EN · DE', fr: 'FR · EN · DE' } },
+          { t: { en: 'Website', fr: 'Site web' }, s: { en: 'Custom, no CMS', fr: 'Sur mesure, sans CMS' }, hl: true },
+          { t: { en: 'Booking request', fr: 'Demande de réservation' }, s: { en: 'Sent to the team', fr: 'Envoyée à l\'équipe' } },
+          { t: 'Amadeus', s: { en: 'Handled by the agency', fr: 'Traitée par l\'agence' } }
+        ],
+        note: { en: 'Cloudflare DNS · Zoho Mail with SPF, DKIM, DMARC', fr: 'DNS Cloudflare · Zoho Mail avec SPF, DKIM, DMARC' }
+      },
+      stats: [
+        { v: 3, l: { en: 'Languages (FR, EN, DE)', fr: 'Langues (FR, EN, DE)' } },
+        { v: 15, l: { en: 'Partner airlines presented', fr: 'Compagnies partenaires présentées' } },
+        { v: 3, l: { en: 'Email authentications validated (SPF, DKIM, DMARC)', fr: 'Authentifications e-mail validées (SPF, DKIM, DMARC)' } }
+      ],
+      stack: ['HTML', 'CSS', 'JavaScript', 'Cloudflare', 'Zoho Mail', 'SPF · DKIM · DMARC', 'Excel export']
+    },
+    {
       id: 'docmind', cat: 'personal',
       type: { en: 'Personal project · RAG', fr: 'Projet personnel · RAG' },
       title: { en: 'DocMind', fr: 'DocMind' },
@@ -496,6 +684,13 @@
 
   const EXPERIENCE = [
     {
+      org: 'Elite Travel Partners', id: 'elitesoft',
+      role: { en: 'Freelance Developer', fr: 'Développeur freelance' },
+      date: { en: 'Aug 2026 — Dec 2026', fr: 'Août 2026 — Déc. 2026' },
+      line: { en: 'Delivered two projects for an IATA-accredited travel agency: the website and email, then a Windows management software.', fr: 'Deux projets livrés pour une agence de voyage accréditée IATA : le site et la messagerie, puis un logiciel de gestion Windows.' },
+      tags: ['Windows desktop', 'AES-256-GCM', 'Cloudflare', 'Zoho Mail']
+    },
+    {
       org: 'PwC', id: 'pwc',
       role: { en: 'AI Engineering Intern', fr: 'Stagiaire ingénieur IA' },
       date: { en: 'Feb 2026 — Jul 2026', fr: 'Févr. 2026 — Juil. 2026' },
@@ -732,7 +927,7 @@
     const next = PROJECTS[(idx + 1) % PROJECTS.length];
 
     let actions = '';
-    if (p.demo || p.demoUrl) actions += `<a class="btn btn-primary" href="${p.demoUrl || DEMO_URL}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg>${ui('demo')}</a>`;
+    if (p.demo || p.demoUrl) actions += `<a class="btn btn-primary" href="${p.demoUrl || DEMO_URL}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg>${p.demoLabel ? tx(p.demoLabel) : ui('demo')}</a>`;
     if (p.repo) actions += `<a class="btn btn-ghost" href="${p.repo}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-gh"/></svg>GitHub</a>`;
     else if (p.cat === 'personal') actions += `<span class="soon">${ui('soon')}</span>`;
 
@@ -1066,7 +1261,7 @@
     lang: () => lang,
     projectTitle: id => { const p = PROJECTS.find(x => x.id === id); return p ? tx(p.title) : id; },
     projectIds: PROJECTS.map(p => p.id),
-    links: { linkedin: 'https://www.linkedin.com/in/ibrahim-khalil-andoulsi-023980300', github: GITHUB_URL, demo: DEMO_URL, navassist_demo: 'https://lnkd.in/p/dZPsuj6A', navassist_code: 'https://github.com/ibrandos/navigation-assistant', signtranslate_code: 'https://github.com/ibrandos/Real-time-sign-language-detection' },
+    links: { linkedin: 'https://www.linkedin.com/in/ibrahim-khalil-andoulsi-023980300', github: GITHUB_URL, demo: DEMO_URL, navassist_demo: 'https://lnkd.in/p/dZPsuj6A', navassist_code: 'https://github.com/ibrandos/navigation-assistant', signtranslate_code: 'https://github.com/ibrandos/Real-time-sign-language-detection', incidentpilot_code: 'https://github.com/ibrahim2404/IncidentPilot', elitesite: 'https://elitetravel-partners.com' },
     openProject(id, focus) {
       if (!PROJECTS.some(p => p.id === id)) return false;
       const already = currentProject === id && pSheet.classList.contains('open');
